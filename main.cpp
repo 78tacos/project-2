@@ -2,6 +2,7 @@
 #include <iostream>
 #include <random>
 #include <chrono>
+#include <cstdlib>
 #include "splittimer.h"
 using namespace std;
 using namespace std::chrono;
@@ -37,42 +38,52 @@ int partition(vector<int>& arr, int low, int high) {
 }
 
 void quickSort(vector<int>& arr, int low, int high) {
-  
-    if (low < high) {
-
+    // Recurse on the smaller partition and iterate on the larger to bound stack depth to O(log N).
+    while (low < high) {
         int pi = partition(arr, low, high);
 
-        quickSort(arr, low, pi - 1);
-        quickSort(arr, pi + 1, high);
+        if (pi - low < high - pi) {
+            quickSort(arr, low, pi - 1);
+            low = pi + 1;
+        } else {
+            quickSort(arr, pi + 1, high);
+            high = pi - 1;
+        }
     }
 }
 
 void quickSortMod(vector<int>& arr, int low, int high) {
-  
-    if (low < high) {
-      
+    while (low < high) {
         int mid = low + (high - low) / 2;
         // partition() always pivots on the last element.
         swap(arr[mid], arr[high]);
         int pi = partition(arr, low, high);
 
-        quickSortMod(arr, low, pi - 1);
-        quickSortMod(arr, pi + 1, high);
+        if (pi - low < high - pi) {
+            quickSortMod(arr, low, pi - 1);
+            low = pi + 1;
+        } else {
+            quickSortMod(arr, pi + 1, high);
+            high = pi - 1;
+        }
     }
 }
 
 void quickSortRand(vector<int>& arr, int low, int high) {
-  
-    if (low < high) {
-      
+    while (low < high) {
         int randomIndex = low + rand() % (high - low + 1);
 
         // partition() always pivots on the last element.
         swap(arr[randomIndex], arr[high]);
         int pi = partition(arr, low, high);
 
-        quickSortRand(arr, low, pi - 1);
-        quickSortRand(arr, pi + 1, high);
+        if (pi - low < high - pi) {
+            quickSortRand(arr, low, pi - 1);
+            low = pi + 1;
+        } else {
+            quickSortRand(arr, pi + 1, high);
+            high = pi - 1;
+        }
     }
 }
 
