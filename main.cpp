@@ -2,7 +2,6 @@
 #include <iostream>
 #include <random>
 #include <chrono>
-#include <cstdlib>
 #include "splittimer.h"
 using namespace std;
 using namespace std::chrono;
@@ -69,9 +68,22 @@ void quickSortMod(vector<int>& arr, int low, int high) {
     }
 }
 
+mt19937 makeSeededRng() {
+    random_device rd;
+    seed_seq seq{
+        rd(),
+        rd(),
+        static_cast<unsigned int>(steady_clock::now().time_since_epoch().count()),
+        static_cast<unsigned int>(high_resolution_clock::now().time_since_epoch().count())
+    };
+    return mt19937(seq);
+}
+
 void quickSortRand(vector<int>& arr, int low, int high) {
+    thread_local mt19937 gen = makeSeededRng();
     while (low < high) {
-        int randomIndex = low + rand() % (high - low + 1);
+        uniform_int_distribution<int> dis(low, high);
+        int randomIndex = dis(gen);
 
         // partition() always pivots on the last element.
         swap(arr[randomIndex], arr[high]);
